@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='24' rx='26' ry='9' fill='%23f2a93b'/%3E%3Cpath d='M6 24v18a26 9 0 0 0 52 0V24' fill='%238e1426'/%3E%3C/svg%3E">
+<title>Bateria por Câmera</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><ellipse cx="16" cy="11" rx="13" ry="4.5" fill="#f2a93b"/><path d="M3 11v10a13 4.5 0 0 0 26 0V11a13 4.5 0 0 1-26 0z" fill="#8e1426"/><path d="M7 3l9 8M25 3l-9 8" stroke="#eef0f3" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Bateria <span>no Ar</span></div>
+        <div class="brand-sub">Bateria virtual com sons gravados de verdade</div>
+      </div>
+    </div>
+    <div class="status loading" id="status" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span><span id="statusText">Carregando os sons da bateria…</span>
+    </div>
+  </header>
+
+  <section class="intro" id="intro">
+    <div>
+      <div class="eyebrow">Toque com as mãos, sem encostar em nada</div>
+      <h1>Sua bateria acústica, controlada pela câmera</h1>
+      <p>Ligue a câmera, levante as duas mãos e bata nas peças. A força de cada batida acompanha a velocidade da sua mão, como numa bateria de verdade.</p>
+      <ul class="steps">
+        <li><b>1</b>Ligue a câmera</li>
+        <li><b>2</b>Mostre as mãos</li>
+        <li><b>3</b>Bata nas peças</li>
+      </ul>
+    </div>
+    <div>
+      <button class="btn-big" id="btnStartCam" type="button">Ligar câmera e tocar</button>
+      <button class="btn-ghost" id="btnNoCam" type="button">Tocar com mouse ou teclado</button>
+      <p class="privacy">A imagem da câmera fica só no seu aparelho. Nada é gravado nem enviado: ela só serve para enxergar suas mãos.</p>
+    </div>
+  </section>
+
+  <section class="stage" id="stage" aria-label="Bateria virtual">
+    <video id="cam" playsinline muted autoplay aria-hidden="true"></video>
+    <canvas id="handsCanvas" aria-hidden="true"></canvas>
+    <div class="hud" aria-hidden="true">
+      <div class="hud-title">Última batida</div>
+      <div class="hud-name" id="hudName">—</div>
+      <div class="hud-meter"><i id="hudMeter"></i></div>
+    </div>
+    <div id="kit"></div>
+  </section>
+
+  <div class="message" id="message" hidden></div>
+
+  <div class="console">
+    <div class="group">
+      <span class="group-title">Câmera</span>
+      <button class="btn primary" id="btnCam" type="button">Ligar câmera</button>
+      <button class="btn" id="btnSticks" type="button" aria-pressed="true" title="Liga/desliga o modo baquetas">Baquetas</button>
+    </div>
+    <div class="group">
+      <span class="group-title">Ritmo</span>
+      <button class="btn" id="btnDemo" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span id="demoLabel">Ouvir exemplo</span></button>
+      <button class="btn" id="btnRecord" type="button"><span class="recdot" aria-hidden="true"></span><span id="recordLabel">Gravar</span></button>
+      <button class="btn" id="btnPlay" type="button" disabled>Repetir gravação</button>
+      <button class="btn" id="btnLoop" type="button" aria-pressed="false">Loop</button>
+      <button class="btn" id="btnMetro" type="button" aria-pressed="false"><span class="beat-led" id="beatLed" aria-hidden="true"></span>Metrônomo</button>
+      <div class="bpm" role="group" aria-label="Andamento">
+        <button type="button" id="bpmDown" aria-label="Diminuir andamento">−</button>
+        <output id="bpmOut">100<small>BPM</small></output>
+        <button type="button" id="bpmUp" aria-label="Aumentar andamento">+</button>
+      </div>
+    </div>
+    <div class="group mix">
+      <span class="group-title">Mixagem</span>
+      <div class="fader">
+        <label for="volume">Volume <output id="volOut">80</output></label>
+        <input type="range" id="volume" min="0" max="100" value="80">
+      </div>
+      <div class="fader">
+        <label for="reverb">Ambiência <output id="revOut">25</output></label>
+        <input type="range" id="reverb" min="0" max="100" value="25">
+      </div>
+      <div class="fader">
+        <label for="sensitivity">Sensibilidade <output id="sensOut">6</output></label>
+        <input type="range" id="sensitivity" min="1" max="10" value="6">
+      </div>
+    </div>
+  </div>
+
+  <div class="tips">
+    <div class="tip">
+      <h2><i>1</i>Como bater</h2>
+      <p>Com o modo <strong>Baquetas</strong> ligado, segure as baquetas com a mão fechada: a ponta desenhada na tela é o que bate. Levante e desça rápido; ponta parada não toca.</p>
+    </div>
+    <div class="tip">
+      <h2><i>2</i>Posição certa</h2>
+      <p>Fique a 1 ou 2 metros da câmera, com luz no corpo e nas mãos, até aparecerem os pontos coloridos nas suas mãos.</p>
+    </div>
+    <div class="tip">
+      <h2><i>3</i>Teclado</h2>
+      <p><kbd>A</kbd> chimbal · <kbd>S</kbd> caixa · <kbd>D</kbd> <kbd>G</kbd> tons · <kbd>F</kbd>/<kbd>Espaço</kbd> bumbo · <kbd>H</kbd> surdo · <kbd>J</kbd> condução · <kbd>K</kbd> ataque. Com <kbd>Shift</kbd>: chimbal aberto e cúpula da condução.</p>
+    </div>
+  </div>
+
+  <p class="credits">Sons: kit acústico do Tone.js (bumbo, caixa, chimbal, tons) e Versilian Community Sample Library, CC0 (pratos e chimbal aberto).</p>
+</div>
+
+<script src="js/sons.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

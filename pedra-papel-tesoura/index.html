@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Pedra Papel Tesoura por Câmera</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>Pedra, papel, tesoura — <span class="hl">a câmera lê sua mão</span></h1>
+  <p class="sub">Jogue contra o computador só com a mão na frente da câmera. Na contagem, balance o punho e mostre sua jogada no <b>JÁ!</b> Sem câmera também dá: toque nos botões.</p>
+
+  <div class="scoreboard" aria-label="Placar">
+    <div class="score-box you">
+      <div class="who">Você</div>
+      <div class="num" id="scoreYou">0</div>
+      <div class="pips" id="pipsYou" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+    <div class="score-box ties">
+      <div class="who">Empates</div>
+      <div class="num" id="scoreTies">0</div>
+    </div>
+    <div class="score-box cpu">
+      <div class="who">Computador</div>
+      <div class="num" id="scoreCpu">0</div>
+      <div class="pips" id="pipsCpu" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+  </div>
+
+  <div class="meta-row">
+    <span class="meta-chip">🔥 Sequência: <b id="streak">0</b></span>
+    <span class="meta-chip">🏆 Melhor sequência: <b id="bestStreak">0</b></span>
+    <span class="meta-chip">Rodada: <b id="roundNum">0</b></span>
+    <div class="seg" role="group" aria-label="Modo de partida">
+      <button id="modeFree" aria-pressed="true">Livre</button>
+      <button id="modeBo5" aria-pressed="false">Melhor de 5</button>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <video id="video" playsinline muted hidden></video>
+    <canvas class="landmarks" id="overlay"></canvas>
+    <div class="stage-empty" id="stageEmpty">
+      <div class="hands" aria-hidden="true">✊✋✌️</div>
+      <p>A câmera está desligada.<br>Toque em <b>Ligar câmera</b> aqui embaixo e mostre uma mão, com a palma virada para a câmera.</p>
+    </div>
+
+    <div class="fighter you" id="fighterYou">
+      <div class="who">Você</div>
+      <span class="hand" id="handYou" aria-hidden="true">✊</span>
+      <div class="move-name" id="nameYou">pronto?</div>
+    </div>
+    <div class="vs" aria-hidden="true">VS</div>
+    <div class="fighter cpu" id="fighterCpu">
+      <div class="who">Computador</div>
+      <span class="hand" id="handCpu" aria-hidden="true">✊</span>
+      <div class="move-name" id="nameCpu">pronto?</div>
+    </div>
+
+    <div class="chant" aria-hidden="true"><span id="chantWord"></span></div>
+    <div class="detected" id="detected" hidden>Sua mão: <b id="detectedText">procurando…</b></div>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+  </div>
+
+  <div class="result" id="result" aria-live="polite">
+    Pronto para jogar?
+    <small>Ligue a câmera ou toque em pedra, papel ou tesoura aqui embaixo.</small>
+  </div>
+
+  <div class="controls">
+    <button class="btn primary big" id="btnMain">📷 Ligar câmera</button>
+    <p class="status" id="status">O reconhecimento da mão carrega na primeira vez (precisa de internet). Depois disso, tudo roda no seu aparelho.</p>
+    <div class="btnrow">
+      <button class="btn" id="btnStop" hidden>Desligar câmera</button>
+      <button class="btn" id="btnSound" aria-pressed="true">🔊 Som ligado</button>
+      <button class="btn" id="btnReset">Zerar placar</button>
+    </div>
+
+    <p class="manual-label" id="manualLabel">Sem câmera? Toque na sua jogada:</p>
+    <div class="manual" role="group" aria-label="Jogar sem câmera">
+      <button data-move="pedra"><span class="hand" aria-hidden="true">✊</span>Pedra</button>
+      <button data-move="papel"><span class="hand" aria-hidden="true">✋</span>Papel</button>
+      <button data-move="tesoura"><span class="hand" aria-hidden="true">✌️</span>Tesoura</button>
+    </div>
+  </div>
+
+  <section class="reading" aria-label="O que a câmera está vendo">
+    <h2>👀 O que a câmera está vendo</h2>
+    <p id="readingHint">Ligue a câmera e faça um gesto para conferir a leitura antes de jogar. A barra maior é o gesto que o programa entendeu.</p>
+    <div class="meters">
+      <div class="meter" id="meter-pedra">
+        <span class="hand" aria-hidden="true">✊</span><span class="name">Pedra</span>
+        <div class="bar"><i></i></div><span class="pct">—</span>
+      </div>
+      <div class="meter" id="meter-papel">
+        <span class="hand" aria-hidden="true">✋</span><span class="name">Papel</span>
+        <div class="bar"><i></i></div><span class="pct">—</span>
+      </div>
+      <div class="meter" id="meter-tesoura">
+        <span class="hand" aria-hidden="true">✌️</span><span class="name">Tesoura</span>
+        <div class="bar"><i></i></div><span class="pct">—</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="how" aria-label="Como fazer cada gesto">
+    <div class="how-card">
+      <span class="hand" aria-hidden="true">✊</span>
+      <h3>Pedra</h3>
+      <p>Punho bem fechado.<br><b>Quebra</b> a tesoura.</p>
+    </div>
+    <div class="how-card">
+      <span class="hand" aria-hidden="true">✋</span>
+      <h3>Papel</h3>
+      <p>Mão aberta, dedos esticados.<br><b>Cobre</b> a pedra.</p>
+    </div>
+    <div class="how-card">
+      <span class="hand" aria-hidden="true">✌️</span>
+      <h3>Tesoura</h3>
+      <p>Indicador e médio em V, o resto fechado.<br><b>Corta</b> o papel.</p>
+    </div>
+  </div>
+
+  <section class="history" aria-label="Últimas rodadas">
+    <h2>Últimas rodadas</h2>
+    <div class="history-list" id="historyList">
+      <p class="history-empty">Nenhuma rodada ainda. A primeira é sua!</p>
+    </div>
+  </section>
+
+  <p class="privacy"><b>Sua imagem fica só no seu aparelho.</b> A câmera é lida aqui na página para reconhecer o gesto — nada é gravado nem enviado para servidor nenhum. Dicas para ler bem: boa luz, mão inteira na tela, palma para a câmera e fundo simples.</p>
+
+  <footer>Reconhecimento de mão com MediaPipe Hands, rodando no navegador. O computador escolhe a jogada dele na hora do JÁ!, sem ver a sua.</footer>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
