@@ -5,6 +5,8 @@ Jogos que você controla com as mãos na frente da webcam, usando o MediaPipe Ha
 - **Bateria por Câmera**: toque bateria com as mãos no ar (ou clique / teclado), com amostras reais de bateria acústica.
 - **Pedra, Papel e Tesoura por Câmera**: mostre o gesto para a câmera e jogue contra o computador.
 
+**Jogar online:** https://rilker.github.io/jogos-por-camera/
+
 ## Como jogar
 
 Abra o `index.html` no navegador (Chrome ou Edge) e escolha o jogo. Precisa de internet para baixar o MediaPipe pela CDN e permissão para usar a câmera.
